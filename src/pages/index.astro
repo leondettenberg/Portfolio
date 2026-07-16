@@ -1,0 +1,41 @@
+---
+/*
+ * STARTSEITE = intro + das atelier.
+ * Lädt alle vier kollektionen aus /content und verteilt sie
+ * auf die objekte im raum.
+ */
+import Base from '../layouts/Base.astro';
+import Intro from '../components/Intro.astro';
+import Raum from '../components/Raum.astro';
+import MedienDialog from '../components/MedienDialog.astro';
+import AboutDialog from '../components/AboutDialog.astro';
+import { ladeProjekte } from '../lib/projekte';
+
+const fotos = await ladeProjekte('photography');
+const videos = await ladeProjekte('videography');
+const sounds = await ladeProjekte('sound-design');
+const grafik = await ladeProjekte('graphic-design');
+
+// foto-projekte je nach layout auf wand oder tisch verteilen
+const fotosWand = fotos.filter((p) => p.data.layout === 'wall');
+const fotosMagazin = fotos.filter((p) => p.data.layout === 'magazine');
+---
+
+<Base>
+  <Intro />
+  <Raum
+    fotosWand={fotosWand}
+    fotosMagazin={fotosMagazin}
+    videos={videos}
+    sounds={sounds}
+    grafik={grafik}
+  />
+  <MedienDialog />
+  <AboutDialog />
+
+  <script>
+    import '../scripts/intro';
+    import '../scripts/parallax';
+    import '../scripts/raum';
+  </script>
+</Base>

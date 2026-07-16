@@ -1,0 +1,17 @@
+{
+  "name": "virtuelles-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "portfolio von leon dettenberg als virtuelles atelier — astro, statisch, content aus ordnern",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "astro": "^5.12.0",
+    "sharp": "^0.33.5"
+  }
+}

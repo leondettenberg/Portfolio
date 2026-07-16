@@ -1,0 +1,107 @@
+---
+/*
+ * EINZELNES VIDEO-PROJEKT.
+ * Teilbare url pro video mit click-to-load-youtube (nocookie).
+ * Zeigt außerdem "sound design zu diesem video", wenn ein
+ * sound-projekt per video:-feld hierher verlinkt.
+ */
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjektKopf from '../../components/ProjektKopf.astro';
+import VideoFassade from '../../components/VideoFassade.astro';
+import TextNav from '../../components/TextNav.astro';
+import { coverFuerProjekt } from '../../lib/bilder';
+import { soundsZuVideo } from '../../lib/projekte';
+import { youtubeId, youtubeVorschau } from '../../lib/youtube';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projekte = await getCollection('videography');
+  return projekte.map((projekt) => ({ params: { slug: projekt.id }, props: { projekt } }));
+}
+
+const { projekt } = Astro.props;
+const { data } = projekt;
+
+const ytId = youtubeId(data.youtube);
+const comingSoon = data.status !== 'live';
+
+// vorschaubild: eigenes cover > youtube-thumbnail
+const coverMeta = await coverFuerProjekt('videography', projekt.id, data.cover);
+let coverUrl: string | null = null;
+let ogBild: string | undefined;
+if (coverMeta) {
+  const gross = await getImage({ src: coverMeta, width: 1280, format: 'webp' });
+  coverUrl = gross.src;
+  if (Astro.site) ogBild = new URL(gross.src, Astro.site).href;
+} else if (ytId) {
+  coverUrl = youtubeVorschau(ytId);
+  ogBild = coverUrl;
+}
+
+// gegenseitige verlinkung: sound-projekte, die auf dieses video zeigen
+const sounds = soundsZuVideo(projekt, await getCollection('sound-design'));
+---
+
+<Base titel={data.title} beschreibung={data.description || undefined} ogBild={ogBild}>
+  <div class="container">
+    <ProjektKopf
+      kategoriePfad="/videography/"
+      kategorieLabel="./videography"
+      slug={projekt.id}
+      titel={data.title}
+      beschreibung={data.description}
+      comingSoon={comingSoon}
+    />
+
+    {
+      !comingSoon && ytId ? (
+        <VideoFassade ytId={ytId} titel={data.title} coverUrl={coverUrl} />
+      ) : (
+        <p class="pfad">dieses video ist noch nicht online — coming soon.</p>
+      )
+    }
+
+    {
+      sounds.length > 0 && (
+        <aside class="querverweis">
+          <p class="pfad">sound design zu diesem video:</p>
+          <ul>
+            {sounds.map((s) => (
+              <li>
+                <a href={withBase(`/sound-design/${s.id}/`)}>♪ {s.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    <footer class="seiten-fuss">
+      <TextNav aktiv="/videography/" />
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .querverweis {
+    margin-top: 2.5rem;
+  }
+
+  .querverweis ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+  }
+
+  .querverweis li {
+    margin-bottom: 0.4rem;
+  }
+
+  .seiten-fuss {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--linie);
+  }
+</style>

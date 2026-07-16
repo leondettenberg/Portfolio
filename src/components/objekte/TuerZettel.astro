@@ -1,0 +1,93 @@
+---
+/*
+ * TÜR MIT ZETTEL — about & kontakt.
+ * Der gelbe Zettel an der Tür öffnet das About-Overlay
+ * (E-Mail mit Kopieren-Knopf, Instagram). Siehe scripts/raum.ts.
+ */
+---
+
+<section class="objekt objekt--tuer" aria-label="about und kontakt">
+  <div class="tuer" aria-hidden="true">
+    <span class="tuer__blatt">
+      <span class="tuer__klinke" />
+    </span>
+  </div>
+
+  <button class="zettel hotspot" data-overlay="about" type="button">
+    <span class="zettel__text">about /<br />kontakt</span>
+    <span class="hotspot__label">sag hallo</span>
+  </button>
+</section>
+
+<style>
+  .objekt--tuer {
+    position: relative;
+  }
+
+  .tuer {
+    width: 100%;
+    aspect-ratio: 1 / 5.2;
+    padding: 4%;
+    background: #241c28;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .tuer__blatt {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(#332839, #241c28);
+    border: 2px solid #1a141f;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .tuer__klinke {
+    position: absolute;
+    left: 8%;
+    top: 52%;
+    width: 22%;
+    height: 1.2%;
+    min-height: 4px;
+    background: #9a8f7c;
+    border-radius: 3px;
+  }
+
+  /* der zettel klebt auf augenhöhe an der tür */
+  .zettel {
+    position: absolute;
+    left: 14%;
+    top: 30%;
+    width: 72%;
+    aspect-ratio: 1 / 1.15;
+    background: #e8d98a;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+    transform: rotate(-3deg);
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  /* tape über der oberen kante */
+  .zettel::before {
+    content: '';
+    position: absolute;
+    top: -8%;
+    left: 28%;
+    width: 44%;
+    height: 12%;
+    background: var(--tape);
+  }
+
+  .zettel__text {
+    font-size: clamp(0.55rem, 0.9vw, 0.8rem);
+    color: #4a4029;
+    line-height: 1.5;
+    text-transform: lowercase;
+  }
+
+  button.zettel:hover,
+  button.zettel:focus-visible {
+    transform: rotate(-3deg) translateY(-5px) scale(1.05);
+  }
+</style>

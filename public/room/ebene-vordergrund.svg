@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RAUM-EBENE 3: VORDERGRUND (vignette, pflanze, kabel ganz vorn)
+  Liegt ÜBER den interaktiven objekten, klicks gehen durch
+  (pointer-events ist im CSS abgeschaltet). Die mitte bleibt frei.
+  Frei ersetzbar — siehe ANLEITUNG-RAUM.md.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="vignette" cx="0.5" cy="0.46" r="0.75">
+      <stop offset="0.62" stop-color="#08060a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#08060a" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+
+  <!-- dunkle randabschattung -->
+  <rect x="0" y="0" width="1600" height="1000" fill="url(#vignette)"/>
+
+  <!-- pflanze unten links (silhouette) -->
+  <g fill="#0e120d" opacity="0.95">
+    <path d="M60,1000 C40,900 90,850 80,790 C130,850 120,910 110,1000 Z"/>
+    <path d="M110,1000 C130,890 190,870 200,810 C215,890 170,930 150,1000 Z"/>
+    <path d="M20,1000 C10,930 -10,900 10,850 C50,900 45,950 55,1000 Z"/>
+    <rect x="35" y="965" width="120" height="60" rx="8"/>
+  </g>
+
+  <!-- kabel, das vorn durchs bild hängt -->
+  <path d="M1600,120 C1400,260 1520,420 1600,520" fill="none" stroke="#07060a" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+</svg>

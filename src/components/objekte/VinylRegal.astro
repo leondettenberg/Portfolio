@@ -1,0 +1,255 @@
+---
+/*
+ * PLATTENSPIELER + VINYL-KISTE — die Sound-Design-Projekte.
+ * Jede Platte = ein Projekt. "Auflegen" (Klick) öffnet das Overlay
+ * mit dem verknüpften Video und dem Text zum Sound Design.
+ * Ohne JavaScript führt der Link auf die Projektseite.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { coverFuerProjekt } from '../../lib/bilder';
+import { verknuepftesVideo } from '../../lib/projekte';
+import { youtubeVorschau } from '../../lib/youtube';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  sounds: CollectionEntry<'sound-design'>[];
+  videos: CollectionEntry<'videography'>[];
+}
+const { sounds, videos } = Astro.props;
+
+const MAX_PLATTEN = 5;
+
+interface Platte {
+  titel: string;
+  href: string;
+  cover: Awaited<ReturnType<typeof coverFuerProjekt>>;
+  verhuellt: boolean;
+  ytId: string | null;
+  overlayCover: string | null;
+  text: string;
+  videoHref: string | null;
+  videoTitel: string | null;
+}
+
+const platten: Platte[] = [];
+for (const s of sounds.slice(0, MAX_PLATTEN)) {
+  const { videoProjekt, ytId } = verknuepftesVideo(s, videos);
+  const cover = await coverFuerProjekt('sound-design', s.id, s.data.cover);
+  // bild fürs overlay: eigenes cover > youtube-vorschau
+  let overlayCover: string | null = null;
+  if (cover) overlayCover = (await getImage({ src: cover, width: 800, format: 'webp' })).src;
+  else if (ytId) overlayCover = youtubeVorschau(ytId);
+
+  platten.push({
+    titel: s.data.title,
+    href: withBase(`/sound-design/${s.id}/`),
+    cover,
+    verhuellt: s.data.status !== 'live',
+    ytId,
+    overlayCover,
+    text: s.data.description,
+    videoHref: videoProjekt ? withBase(`/videography/${videoProjekt.id}/`) : null,
+    videoTitel: videoProjekt ? videoProjekt.data.title : null,
+  });
+}
+---
+
+<section class="objekt objekt--vinyl" aria-label="sound design — platten in der kiste">
+  <p class="objekt__pfad pfad" aria-hidden="true">./sound-design</p>
+
+  <!-- plattenspieler (deko) -->
+  <div class="dreher" aria-hidden="true">
+    <span class="dreher__teller"><span class="dreher__platte"><span class="dreher__label" /></span></span>
+    <span class="dreher__arm" />
+  </div>
+
+  <!-- kiste mit den platten -->
+  <div class="kiste">
+    {
+      platten.map((p) =>
+        p.verhuellt ? (
+          <span class="platte ist-verhuellt" title="coming soon">
+            <span class="platte__cover">
+              {p.cover && <Image src={p.cover} alt="" width={280} format="webp" />}
+            </span>
+            <span class="badge-soon platte__soon">coming soon</span>
+            <span class="sr-only">{p.titel} — coming soon</span>
+          </span>
+        ) : (
+          <a
+            class="platte hotspot"
+            href={p.href}
+            data-overlay="sound"
+            data-youtube-id={p.ytId}
+            data-titel={p.titel}
+            data-cover={p.overlayCover}
+            data-text={p.text}
+            data-video-href={p.videoHref}
+            data-video-titel={p.videoTitel}
+          >
+            <span class="platte__cover">
+              {p.cover ? (
+                <Image src={p.cover} alt={`platte auflegen: ${p.titel}`} width={280} format="webp" />
+              ) : (
+                <span class="platte__leer">{p.titel}</span>
+              )}
+            </span>
+            <span class="hotspot__label">▶ {p.titel}</span>
+          </a>
+        )
+      )
+    }
+    {
+      platten.length === 0 && (
+        <span class="platte platte--platzhalter">
+          <span class="platte__cover platte__leer">bald…</span>
+        </span>
+      )
+    }
+  </div>
+
+  <a class="objekt__alle pfad" href={withBase('/sound-design/')}>alle platten →</a>
+</section>
+
+<style>
+  /* ── plattenspieler ─────────────────────────────── */
+  .dreher {
+    position: relative;
+    width: 62%;
+    margin: 0 auto 4%;
+    aspect-ratio: 5 / 2.4;
+    background: linear-gradient(#33291d, #241b12);
+    border-radius: 8px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .dreher__teller {
+    position: absolute;
+    left: 8%;
+    top: 12%;
+    width: 44%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #171219;
+    display: grid;
+    place-items: center;
+  }
+
+  .dreher__platte {
+    width: 88%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle, #101014 0 2px, #1a1a20 2px 4px);
+    display: grid;
+    place-items: center;
+    animation: drehen 9s linear infinite;
+  }
+
+  .dreher__label {
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--akzent);
+    opacity: 0.85;
+  }
+
+  .dreher__arm {
+    position: absolute;
+    right: 16%;
+    top: 14%;
+    width: 4%;
+    height: 58%;
+    background: #8d8577;
+    border-radius: 4px;
+    transform: rotate(24deg);
+    transform-origin: top center;
+  }
+
+  .dreher__arm::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -80%;
+    width: 260%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #6e675c;
+  }
+
+  @keyframes drehen {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── plattenkiste ───────────────────────────────── */
+  .kiste {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 5% 4% 4%;
+    background: linear-gradient(#3a2c1e, #2a2015);
+    border: 3px solid #1f170e;
+    border-radius: 4px;
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .platte {
+    position: relative;
+    display: block;
+    width: 34%;
+    margin-right: -14%;
+    box-shadow: -6px 0 12px rgba(0, 0, 0, 0.45);
+    background: var(--papier);
+    padding: 2%;
+    /* platten stehen leicht gefächert in der kiste */
+    transform: rotate(-2deg);
+  }
+
+  .platte:nth-child(even) { transform: rotate(1.5deg); }
+  .platte:last-of-type { margin-right: 0; }
+
+  .platte__cover {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #1c1720;
+  }
+
+  .platte__cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .platte__leer {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 8%;
+    font-size: clamp(0.5rem, 0.75vw, 0.7rem);
+    color: var(--fg-dim);
+    outline: 1px dashed var(--linie);
+    outline-offset: -6px;
+    text-transform: lowercase;
+  }
+
+  .platte__soon {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+
+  a.platte:hover,
+  a.platte:focus-visible {
+    transform: translateY(-10%) rotate(0deg);
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dreher__platte { animation: none; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+/*
+ * EINZELNES FOTO-PROJEKT → galerie-seite.
+ * Für jeden ordner in content/photography entsteht hier
+ * automatisch eine seite unter /photography/<ordnername>/.
+ */
+import { getCollection } from 'astro:content';
+import GalerieSeite from '../../components/GalerieSeite.astro';
+
+export async function getStaticPaths() {
+  const projekte = await getCollection('photography');
+  return projekte.map((projekt) => ({ params: { slug: projekt.id }, props: { projekt } }));
+}
+
+const { projekt } = Astro.props;
+---
+
+<GalerieSeite kategorie="photography" kategorieLabel="./phot0graphy" projekt={projekt} />

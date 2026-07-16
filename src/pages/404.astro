@@ -1,0 +1,25 @@
+---
+/* 404 — nichts gefunden, zurück ins atelier. */
+import Base from '../layouts/Base.astro';
+import TextNav from '../components/TextNav.astro';
+import { withBase } from '../lib/url';
+---
+
+<Base titel="404">
+  <div class="container vierNullVier">
+    <p class="pfad">~/atelier $ cd {'<seite>'}</p>
+    <h1>404 — hier ist keine tür</h1>
+    <p><a href={withBase('/')}>zurück ins atelier →</a></p>
+    <TextNav />
+  </div>
+</Base>
+
+<style>
+  .vierNullVier {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+  }
+</style>

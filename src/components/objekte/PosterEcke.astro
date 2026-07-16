@@ -1,0 +1,143 @@
+---
+/*
+ * POSTER-ECKE / PINNWAND — die Grafikdesign-Projekte.
+ * Poster hängen mit Pins leicht schief nebeneinander.
+ * Gleiche Galerie-Logik wie die Foto-Projekte.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { coverFuerProjekt } from '../../lib/bilder';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  projekte: CollectionEntry<'graphic-design'>[];
+}
+const { projekte } = Astro.props;
+
+const MAX_POSTER = 6;
+const rotationen = [2, -4, 3, -2, 5, -3];
+
+const poster = await Promise.all(
+  projekte.slice(0, MAX_POSTER).map(async (p, i) => ({
+    titel: p.data.title,
+    href: withBase(`/graphic-design/${p.id}/`),
+    cover: await coverFuerProjekt('graphic-design', p.id, p.data.cover),
+    verhuellt: p.data.status !== 'live',
+    rot: rotationen[i % rotationen.length],
+  }))
+);
+---
+
+<section class="objekt objekt--poster" aria-label="graphic design — poster an der pinnwand">
+  <p class="objekt__pfad pfad" aria-hidden="true">./graphic-design</p>
+
+  <div class="pinnwand">
+    {
+      poster.map((p) =>
+        p.verhuellt ? (
+          <span class="poster ist-verhuellt" style={`--rot:${p.rot}deg`} title="coming soon">
+            <span class="poster__bild">
+              {p.cover && <Image src={p.cover} alt="" width={300} format="webp" />}
+            </span>
+            <span class="badge-soon poster__soon">coming soon</span>
+            <span class="sr-only">{p.titel} — coming soon</span>
+          </span>
+        ) : (
+          <a class="poster hotspot" style={`--rot:${p.rot}deg`} href={p.href}>
+            <span class="poster__bild">
+              {p.cover ? (
+                <Image src={p.cover} alt={`grafikdesign: ${p.titel}`} width={300} format="webp" />
+              ) : (
+                <span class="poster__leer">{p.titel}</span>
+              )}
+            </span>
+            <span class="hotspot__label">{p.titel}</span>
+          </a>
+        )
+      )
+    }
+    {
+      poster.length === 0 && (
+        <span class="poster poster--platzhalter" style="--rot:-3deg">
+          <span class="poster__bild poster__leer">bald…</span>
+        </span>
+      )
+    }
+  </div>
+
+  <a class="objekt__alle pfad" href={withBase('/graphic-design/')}>alle poster →</a>
+</section>
+
+<style>
+  .pinnwand {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4% 3%;
+  }
+
+  .poster {
+    position: relative;
+    display: block;
+    width: 44%;
+    margin-bottom: 4%;
+    background: var(--papier);
+    padding: 2%;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  /* pin oben mittig */
+  .poster::before {
+    content: '';
+    position: absolute;
+    top: -2.5%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c8524a;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+
+  .poster__bild {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #26212d;
+  }
+
+  .poster__bild :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .poster__leer {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 8%;
+    font-size: clamp(0.5rem, 0.75vw, 0.7rem);
+    color: var(--fg-dim);
+    outline: 1px dashed var(--linie);
+    outline-offset: -6px;
+    text-transform: lowercase;
+  }
+
+  .poster__soon {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%) rotate(calc(var(--rot, 0deg) * -1));
+  }
+
+  a.poster:hover,
+  a.poster:focus-visible {
+    transform: rotate(var(--rot, 0deg)) translateY(-6px) scale(1.03);
+    z-index: 2;
+  }
+</style>

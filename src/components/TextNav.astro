@@ -1,0 +1,40 @@
+---
+/*
+ * TEXT-NAVIGATION im Terminal-Stil.
+ * Echte crawlbare Links zu den vier Kategorien — Fallback für
+ * Screenreader, Suchmaschinen und alle, die nicht klicken & suchen wollen.
+ * Auf der Startseite sitzt sie unten links, auf Unterseiten oben.
+ */
+import { withBase } from '../lib/url';
+
+interface Props {
+  /** Pfad der aktuellen Seite, um den aktiven Link zu markieren */
+  aktiv?: string;
+}
+const { aktiv } = Astro.props;
+
+const punkte = [
+  { pfad: '/photography/', label: './phot0graphy' },
+  { pfad: '/videography/', label: './videography' },
+  { pfad: '/graphic-design/', label: './graphic-design' },
+  { pfad: '/sound-design/', label: './sound-design' },
+];
+---
+
+<nav class="text-nav pfad" aria-label="kategorien">
+  {
+    punkte.map((p) => (
+      <a href={withBase(p.pfad)} aria-current={aktiv === p.pfad ? 'page' : undefined}>
+        {p.label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .text-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+  }
+</style>

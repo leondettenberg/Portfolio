@@ -1,0 +1,69 @@
+---
+/*
+ * KATEGORIE-ÜBERSICHT: alle grafikdesign-projekte.
+ * Crawlbarer, teilbarer fallback zur poster-ecke.
+ */
+import Base from '../../layouts/Base.astro';
+import ProjektKopf from '../../components/ProjektKopf.astro';
+import ProjektKarte from '../../components/ProjektKarte.astro';
+import TextNav from '../../components/TextNav.astro';
+import { ladeProjekte } from '../../lib/projekte';
+import { coverFuerProjekt } from '../../lib/bilder';
+import { withBase } from '../../lib/url';
+
+const projekte = await ladeProjekte('graphic-design');
+
+const karten = await Promise.all(
+  projekte.map(async (p) => ({
+    titel: p.data.title,
+    href: withBase(`/graphic-design/${p.id}/`),
+    cover: await coverFuerProjekt('graphic-design', p.id, p.data.cover),
+    meta: [p.data.tags.map((t) => `#${t}`).join(' '), p.data.date?.getFullYear()]
+      .filter(Boolean)
+      .join(' · '),
+    comingSoon: p.data.status !== 'live',
+    ratio: '3 / 4',
+  }))
+);
+---
+
+<Base titel="graphic design" beschreibung="grafikdesign — cover, poster, artworks.">
+  <div class="container">
+    <ProjektKopf
+      kategoriePfad="/graphic-design/"
+      kategorieLabel="./graphic-design"
+      titel="graphic design"
+      beschreibung="cover, poster, artworks — die pinnwand im atelier."
+    />
+
+    {
+      karten.length > 0 ? (
+        <div class="grid">
+          {karten.map((k) => (
+            <ProjektKarte {...k} />
+          ))}
+        </div>
+      ) : (
+        <p class="pfad">hier hängt noch nichts — coming soon.</p>
+      )
+    }
+
+    <footer class="seiten-fuss">
+      <TextNav aktiv="/graphic-design/" />
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .seiten-fuss {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--linie);
+  }
+</style>

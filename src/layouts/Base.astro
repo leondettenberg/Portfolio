@@ -1,0 +1,54 @@
+---
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  BASIS-LAYOUT — <head>, OG-Tags, globales CSS
+ * ─────────────────────────────────────────────────────────────
+ *  Jede Seite der Website steckt in diesem Layout.
+ *  Titel/Beschreibung/OG-Bild kommen pro Seite als Props rein
+ *  (z. B. aus dem Frontmatter der projekt.md).
+ */
+import { SITE } from '../site.config';
+import { withBase } from '../lib/url';
+import '../styles/global.css';
+
+interface Props {
+  /** Seitentitel — wird zu "titel — leon dettenberg" */
+  titel?: string;
+  /** Beschreibung für Suchmaschinen & Link-Vorschauen */
+  beschreibung?: string;
+  /** Absolute URL eines Vorschaubilds für og:image */
+  ogBild?: string;
+}
+
+const { titel, beschreibung = SITE.beschreibung, ogBild } = Astro.props;
+const vollerTitel = titel ? `${titel} — ${SITE.name}` : `${SITE.name} — ${SITE.untertitel}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#121014" />
+
+    <title>{vollerTitel}</title>
+    <meta name="description" content={beschreibung} />
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <!-- open-graph: so sieht ein geteilter link in insta-dms / whatsapp / discord aus -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={vollerTitel} />
+    <meta property="og:description" content={beschreibung} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogBild && <meta property="og:image" content={ogBild} />}
+    <meta name="twitter:card" content={ogBild ? 'summary_large_image' : 'summary'} />
+
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

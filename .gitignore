@@ -1,0 +1,15 @@
+# abhängigkeiten
+node_modules/
+
+# build-ausgabe
+dist/
+
+# astro-cache
+.astro/
+
+# betriebssystem-müll
+.DS_Store
+Thumbs.db
+
+# lokale werkzeug-konfiguration
+.claude/

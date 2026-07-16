@@ -1,0 +1,58 @@
+# ─────────────────────────────────────────────────────────────
+#  AUTOMATISCHER DEPLOY AUF GITHUB PAGES
+# ─────────────────────────────────────────────────────────────
+#  Jeder Push auf den main-Branch baut die Seite und stellt sie
+#  auf GitHub Pages online. Einmalige Einrichtung im Repo:
+#
+#    Settings → Pages → Source: "GitHub Actions" auswählen.
+#
+#  Das war's. Danach: Ordner in /content anlegen, pushen (oder
+#  über die GitHub-Weboberfläche hochladen) → Seite aktualisiert
+#  sich nach ca. 2–3 Minuten von selbst.
+#
+#  Cloudflare Pages braucht diese Datei NICHT — dort einfach das
+#  Repo verbinden mit Build-Befehl `npm run build` und
+#  Ausgabe-Ordner `dist`.
+
+name: deploy auf github pages
+
+on:
+  # bei jedem Push auf main …
+  push:
+    branches: [main]
+  # … und zusätzlich manuell startbar über den "Actions"-Tab
+  workflow_dispatch:
+
+# Rechte, die der Workflow zum Veröffentlichen braucht
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Falls schnell hintereinander gepusht wird: nur der neueste Build zählt
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: repo auschecken
+        uses: actions/checkout@v4
+
+      - name: astro-seite bauen
+        # Offizielle Astro-Action: installiert Node, baut und
+        # lädt das Ergebnis als Pages-Artefakt hoch.
+        uses: withastro/action@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: auf github pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

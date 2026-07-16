@@ -1,0 +1,112 @@
+---
+/*
+ * PROJEKT-KARTE für die kategorie-übersichten
+ * (grid aus cover, titel, meta, status).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  titel: string;
+  href: string;
+  cover: ImageMetadata | null;
+  /** externes vorschaubild (z. B. youtube) falls kein eigenes cover */
+  coverUrl?: string | null;
+  meta?: string;
+  comingSoon?: boolean;
+  /** seitenverhältnis des covers, z. B. '3 / 2' oder '1 / 1' */
+  ratio?: string;
+}
+const { titel, href, cover, coverUrl, meta, comingSoon, ratio = '3 / 2' } = Astro.props;
+---
+
+{
+  comingSoon ? (
+    <span class="karte karte--soon" style={`--ratio:${ratio}`}>
+      <span class="karte__bild">
+        {cover ? <Image src={cover} alt="" width={640} format="webp" /> : coverUrl ? <img src={coverUrl} alt="" loading="lazy" /> : <span class="karte__leer" />}
+      </span>
+      <span class="karte__zeile">
+        <span class="karte__titel">{titel}</span>
+        <span class="badge-soon">coming soon</span>
+      </span>
+      {meta && <span class="karte__meta pfad">{meta}</span>}
+    </span>
+  ) : (
+    <a class="karte" href={href} style={`--ratio:${ratio}`}>
+      <span class="karte__bild">
+        {cover ? <Image src={cover} alt="" width={640} widths={[400, 640, 900]} sizes="(max-width: 700px) 92vw, 30vw" format="webp" /> : coverUrl ? <img src={coverUrl} alt="" loading="lazy" width="640" height="360" /> : <span class="karte__leer" />}
+      </span>
+      <span class="karte__zeile">
+        <span class="karte__titel">{titel}</span>
+      </span>
+      {meta && <span class="karte__meta pfad">{meta}</span>}
+    </a>
+  )
+}
+
+<style>
+  .karte {
+    display: block;
+    text-decoration: none;
+  }
+
+  .karte__bild {
+    display: block;
+    aspect-ratio: var(--ratio, 3 / 2);
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--bg-karte);
+    border: 1px solid var(--linie);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .karte__bild :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  a.karte:hover .karte__bild,
+  a.karte:focus-visible .karte__bild {
+    transform: translateY(-4px);
+    box-shadow: var(--glow);
+  }
+
+  .karte__leer {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .karte__leer::after {
+    content: '· · ·';
+    color: var(--fg-dim);
+  }
+
+  .karte__zeile {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  .karte__titel {
+    text-transform: lowercase;
+  }
+
+  a.karte:hover .karte__titel {
+    color: var(--akzent);
+  }
+
+  .karte__meta {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+  }
+
+  .karte--soon {
+    filter: grayscale(0.85) brightness(0.7);
+  }
+</style>
