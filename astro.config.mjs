@@ -16,7 +16,7 @@ import sitemap from '@astrojs/sitemap';
  *  - Eigene Domain:  Trage sie unten bei EIGENE_DOMAIN ein,
  *                    dann gewinnt sie über alles andere.
  */
-const EIGENE_DOMAIN = ''; // z. B. 'https://leondettenberg.de'
+const EIGENE_DOMAIN = 'https://leondettenberg.com'; // z. B. 'https://leondettenberg.de'
 
 let site = 'http://localhost:4321';
 let base = '/';
