@@ -1,29 +1,18 @@
 /*
- * ─────────────────────────────────────────────────────────────
- *  ZENTRALE SEITEN-EINSTELLUNGEN
- * ─────────────────────────────────────────────────────────────
- *  Hier stehen alle persönlichen Daten an EINER Stelle.
- *  Name, E-Mail oder Instagram ändern → nur diese Datei anfassen.
+ * ZENTRALE SEITEN-EINSTELLUNGEN: persönliche Daten an einer Stelle.
  */
 export const SITE = {
-  /** Wird groß im Intro und als Seitentitel angezeigt */
-  name: 'leon dettenberg',
-
-  /** Untertitel im Intro */
-  untertitel: 'visual artist',
-
-  /** Beschreibung für Suchmaschinen und Link-Vorschauen (og:description) */
-  beschreibung:
-    'fotografie, videografie, grafikdesign & sound design — das virtuelle atelier von leon dettenberg.',
-
-  /** Kontakt-E-Mail (erscheint im about-overlay mit kopieren-knopf) */
+  name: 'Leon Dettenberg',
+  beschreibung: 'Foto, Video, Licht und Postproduktion. Portfolio von Leon Dettenberg, Köln.',
   email: 'leondettenberg@gmail.com',
-
-  /** Voller Instagram-Link — Handle hier eintragen! */
-  instagram: 'https://www.instagram.com/dein_handle/',
-
-  /** Kurzer Text im about-overlay. Darf gern lowercase bleiben. */
+  instagramHandle: 'slow.shuttar',
+  instagram: 'https://www.instagram.com/slow.shuttar/',
   ueberMich:
-    'fotograf & videograf. musik, mode, shows. ' +
-    'dieses atelier ist mein portfolio — schau dich um.',
+    'Ich bin Leon, 25, und studiere Medientechnik in Köln. Ich fotografiere, drehe, setze Licht und kümmere mich um die Postproduktion, vom Schnitt über Sounddesign bis zum Grading. Am liebsten für Musik und Mode.',
+  steckbrief: [
+    ['Ort', 'Köln'],
+    ['Kamera', 'Sony FX3, iPhone 15 Pro'],
+    ['Software', 'DaVinci Resolve, Adobe CC'],
+    ['Sprachen', 'Deutsch, Englisch'],
+  ] as [string, string][],
 };

@@ -1,0 +1,22 @@
+---
+/*
+ * Video-Vorschau: zeigt nur ein lokales Standbild.
+ * YouTube (nocookie) wird erst nach Klick auf Abspielen geladen.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { youtubeId } from '../lib/youtube';
+
+interface Props { youtube: string; titel: string; cover?: ImageMetadata; eager?: boolean }
+const { youtube, titel, cover, eager = false } = Astro.props;
+const id = youtubeId(youtube);
+---
+
+<div class="fassade" data-yt={id} data-titel={titel}>
+  <button type="button" aria-label={`Video abspielen: ${titel}`}>
+    {cover && (
+      <Image src={cover} alt="" widths={[640, 1100, 1600]} sizes="100vw" loading={eager ? 'eager' : 'lazy'} />
+    )}
+    <span class="fassade__play mono">▶ Abspielen</span>
+  </button>
+</div>

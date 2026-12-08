@@ -1,82 +1,55 @@
 /*
- * ─────────────────────────────────────────────────────────────
- *  CONTENT COLLECTIONS — hier wird /content eingelesen
- * ─────────────────────────────────────────────────────────────
- *  Beim Build scannt Astro die vier Ordner unter /content.
- *  Jeder Unterordner mit einer projekt.md wird zu einem Projekt.
- *  Ordner anlegen = Projekt erscheint, Ordner löschen = weg.
+ * CONTENT COLLECTIONS: liest /content ein.
  *
- *  Die Schemas unten prüfen das Frontmatter der projekt.md und
- *  setzen sinnvolle Standardwerte, damit fast alles optional ist.
- *  Tippfehler im Frontmatter → verständliche Fehlermeldung beim Build.
+ *   content/video/<NN-name>/projekt.md       ein Videoprojekt (eigene Seite)
+ *   content/fotografie/<NN-name>/projekt.md  eine Bildgruppe auf der Fotoseite
+ *   content/grafik/<NN-name>/projekt.md      eine Arbeit auf der Grafikseite
+ *
+ * Bilder liegen jeweils im Unterordner bilder/ (01.jpg, 02.jpg, ...).
+ * Die Nummer vor dem Ordnernamen (01-, 02-) wird aus der URL entfernt.
  */
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-/**
- * Lädt alle projekt.md-Dateien aus einem Kategorie-Ordner.
- * Der Projekt-Slug (= URL-Teil) ist der Ordnername,
- * z. B. content/photography/mein-shooting/projekt.md → "mein-shooting".
- */
-function projektOrdner(kategorie: string) {
+function ordner(kategorie: string) {
   return glob({
     pattern: '*/projekt.md',
     base: `./content/${kategorie}`,
+    // Ordnername ist die id, z. B. "01-cosign"
     generateId: ({ entry }) => entry.replace(/[\\/]projekt\.md$/i, ''),
   });
 }
 
-/** Felder, die ALLE Projekt-Typen gemeinsam haben */
-const basisFelder = {
-  /** Anzeigename des Projekts (Pflichtfeld) */
+const video = z.object({
+  /** "|" erzwingt einen Zeilenumbruch im großen Titel */
   title: z.string(),
-  /** "live" = klickbar · "coming-soon" = verhüllt im Raum, nicht klickbar */
-  status: z.enum(['live', 'coming-soon']).default('live'),
-  /** Kleine Zahl = weiter vorn. Projekte ohne order landen hinten. */
-  order: z.number().default(999),
-  /** Kurzer Beschreibungstext — erscheint auf der Projektseite und in Link-Vorschauen */
-  description: z.string().default(''),
-};
-
-/** Schema für Foto- und Grafikdesign-Projekte */
-const bildProjekt = z.object({
-  ...basisFelder,
-  /** Datum des Shoots/Projekts (optional), Format: 2026-03-15 */
-  date: z.coerce.date().optional(),
-  /** Freie Schlagworte, z. B. [musiker, mode, studio, show] */
-  tags: z.array(z.string()).default([]),
-  /** Dateiname des Titelbilds relativ zum Projektordner, z. B. "landscape/hero.jpg".
-   *  Ohne Angabe wird automatisch das erste Bild genommen. */
-  cover: z.string().optional(),
-  /** "wall" = hängt an der Foto-Wand · "magazine" = liegt als Magazin auf dem Tisch */
-  layout: z.enum(['wall', 'magazine']).default('wall'),
-  /** Bildunterschriften: Dateiname → Text, z. B.  captions: { "01.jpg": "backstage, berlin" } */
-  captions: z.record(z.string(), z.string()).default({}),
+  /** 1 bis 2 Sätze für die Startseite */
+  kurz: z.string().default(''),
+  order: z.number().default(99),
+  jahr: z.number().optional(),
+  bereich: z.string().default(''),
+  rolle: z.string().default(''),
+  equipment: z.string().optional(),
+  videos: z.array(z.object({ youtube: z.string(), label: z.string().optional() })).min(1),
+  lichtaufbau: z
+    .array(z.object({ position: z.string(), geraet: z.string(), text: z.string() }))
+    .default([]),
+  bildertitel: z.string().default('Fotos'),
+  /** false = Projekt ist versteckt */
+  sichtbar: z.boolean().default(true),
 });
 
-/** Schema für Video-Projekte */
-const videoProjekt = z.object({
-  ...basisFelder,
-  /** YouTube-Link ODER nur die Video-ID, beides funktioniert */
-  youtube: z.string(),
-  /** Optionales eigenes Titelbild (Dateiname im Projektordner).
-   *  Ohne Angabe wird das YouTube-Vorschaubild benutzt. */
-  cover: z.string().optional(),
-});
-
-/** Schema für Sound-Design-Projekte */
-const soundProjekt = z.object({
-  ...basisFelder,
-  /** ENTWEDER der Ordnername eines videography-Projekts (dann werden
-   *  beide Seiten gegenseitig verlinkt) ODER eine eigene YouTube-URL/ID */
-  video: z.string(),
-  /** Vinyl-Cover-Bild (Dateiname im Projektordner), am besten quadratisch */
-  cover: z.string().optional(),
+const gruppe = z.object({
+  title: z.string(),
+  zeile: z.string().default(''),
+  /** Eigener Titel für einzelne Bilder, Schlüssel = Bildnummer, z. B. 3: "Kid Kapri" */
+  bildtitel: z.record(z.string(), z.string()).default({}),
+  order: z.number().default(99),
+  sichtbar: z.boolean().default(true),
 });
 
 export const collections = {
-  photography: defineCollection({ loader: projektOrdner('photography'), schema: bildProjekt }),
-  'graphic-design': defineCollection({ loader: projektOrdner('graphic-design'), schema: bildProjekt }),
-  videography: defineCollection({ loader: projektOrdner('videography'), schema: videoProjekt }),
-  'sound-design': defineCollection({ loader: projektOrdner('sound-design'), schema: soundProjekt }),
+  video: defineCollection({ loader: ordner('video'), schema: video }),
+  fotografie: defineCollection({ loader: ordner('fotografie'), schema: gruppe }),
+  grafik: defineCollection({ loader: ordner('grafik'), schema: gruppe }),
 };

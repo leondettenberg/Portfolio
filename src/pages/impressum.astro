@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+// TODO Leon: Name und ladungsfähige Anschrift eintragen (Pflicht nach § 5 DDG, sobald die Seite geschäftsmäßig genutzt wird).
+---
+
+<Base titel="Impressum">
+  <section class="titel"><h1>Impressum</h1></section>
+  <section class="text">
+    <div class="text__inhalt">
+      <p>Angaben gemäß § 5 DDG</p>
+      <p>{SITE.name}<br />[Straße und Hausnummer]<br />[PLZ Ort]</p>
+      <p>E-Mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <h3>Videos</h3>
+      <p>Eingebettete Videos werden erst nach Klick auf „Abspielen“ von YouTube im erweiterten Datenschutzmodus (youtube-nocookie.com) geladen.</p>
+    </div>
+  </section>
+</Base>

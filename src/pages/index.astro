@@ -1,41 +1,120 @@
 ---
-/*
- * STARTSEITE = intro + das atelier.
- * Lädt alle vier kollektionen aus /content und verteilt sie
- * auf die objekte im raum.
- */
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Intro from '../components/Intro.astro';
-import Raum from '../components/Raum.astro';
-import MedienDialog from '../components/MedienDialog.astro';
-import AboutDialog from '../components/AboutDialog.astro';
-import { ladeProjekte } from '../lib/projekte';
+import { SITE } from '../site.config';
+import { withBase } from '../lib/url';
+import { eintraege, bilder, videoCover, slug, zeilen, titelFlach } from '../lib/inhalt';
+import hero from '../assets/hero.jpg';
 
-const fotos = await ladeProjekte('photography');
-const videos = await ladeProjekte('videography');
-const sounds = await ladeProjekte('sound-design');
-const grafik = await ladeProjekte('graphic-design');
+const videos = await eintraege('video');
+const fotos = await eintraege('fotografie');
+const grafik = await eintraege('grafik');
 
-// foto-projekte je nach layout auf wand oder tisch verteilen
-const fotosWand = fotos.filter((p) => p.data.layout === 'wall');
-const fotosMagazin = fotos.filter((p) => p.data.layout === 'magazine');
+/** Bild Nr. n (ab 1) aus einer Gruppe, deren Ordner auf `name` endet */
+const aus = (liste: any[], sammlung: 'fotografie' | 'grafik', name: string, n = 1) => {
+  const e = liste.find((x) => slug(x.id) === name);
+  return e ? { bild: bilder(sammlung, e.id)[n - 1], titel: (e.data as { bildtitel?: Record<string, string> }).bildtitel?.[String(n)] ?? e.data.title, anker: slug(e.id) } : undefined;
+};
+// Auswahl für die Startseite (Reihenfolge = Positionen a bis e im Raster)
+const fotoAuswahl = [
+  aus(fotos, 'fotografie', 'fashion-show', 1),
+  aus(fotos, 'fotografie', 'luis', 2),
+  aus(fotos, 'fotografie', 'gda', 2),
+  aus(fotos, 'fotografie', 'wel', 1),
+  aus(fotos, 'fotografie', 'luis', 3),
+].filter((x) => x?.bild);
+const grafikAuswahl = [
+  aus(grafik, 'grafik', 'jugend-von-heute'),
+  aus(grafik, 'grafik', 'dont-step-out'),
+  aus(grafik, 'grafik', 'luis-karussell'),
+  aus(grafik, 'grafik', 'gda-summer'),
+].filter((x) => x?.bild);
+const anzahlFotos = fotos.reduce((n, e) => n + bilder('fotografie', e.id).length, 0);
+const [erstes, ...rest] = videos;
+const kl = ['k2', 'k3', 'k4'];
 ---
 
-<Base>
-  <Intro />
-  <Raum
-    fotosWand={fotosWand}
-    fotosMagazin={fotosMagazin}
-    videos={videos}
-    sounds={sounds}
-    grafik={grafik}
-  />
-  <MedienDialog />
-  <AboutDialog />
+<Base ogBild={withBase('/og.jpg')}>
+  <section class="hero">
+    <Image src={hero} alt="Verwischtes Schwarzweißfoto von zwei Personen auf einer Bühne" class="hero__bild" widths={[800, 1400, 2000, 2600]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="hero__quadrat" aria-hidden="true"></div>
+    <div class="hero__kreis" aria-hidden="true"></div>
+    <h1 class="hero__name">Leon<span>Dettenberg</span></h1>
+    <p class="hero__felder mono"><span>Foto</span><span>Video</span><span>Licht</span><span>Postproduktion</span></p>
+  </section>
 
-  <script>
-    import '../scripts/intro';
-    import '../scripts/parallax';
-    import '../scripts/raum';
-  </script>
+  <!-- VIDEO -->
+  <div class="abschnitt" id="video"><span class="abschnitt__nr" aria-hidden="true">01</span><h2>Video</h2></div>
+  <div class="film">
+    {erstes && (
+      <>
+        <a class="kachel kachel--gross k1" href={withBase(`/video/${slug(erstes.id)}/`)} data-zeige>
+          <div class="kachel__bild">
+            {videoCover(erstes.id, erstes.data.videos[0].youtube) && (
+              <Image src={videoCover(erstes.id, erstes.data.videos[0].youtube)!} alt="" widths={[700, 1100, 1600]} sizes="(max-width: 860px) 100vw, 75vw" />
+            )}
+          </div>
+          <div class="kachel__cap">
+            <h3>{zeilen(erstes.data.title).map((z, i) => <>{i > 0 && <br />}{z}</>)}</h3>
+            <span class="mono dim">{erstes.data.jahr}</span>
+          </div>
+        </a>
+        <div class="seite" data-zeige>
+          <span class="mono dim">{erstes.data.bereich}<br />{erstes.data.rolle}</span>
+          <p>{erstes.data.kurz}</p>
+        </div>
+      </>
+    )}
+    {rest.map((v, n) => {
+      const c = videoCover(v.id, v.data.videos[0].youtube);
+      return (
+        <a class={`kachel ${kl[n] ?? 'k2'}`} href={withBase(`/video/${slug(v.id)}/`)} data-zeige>
+          <div class="kachel__bild">{c && <Image src={c} alt="" widths={[600, 900, 1200]} sizes="(max-width: 860px) 100vw, 42vw" />}</div>
+          <div class="kachel__cap">
+            <h3>{titelFlach(v.data.title)}</h3>
+            <span class="mono dim">{v.data.bereich}</span>
+          </div>
+        </a>
+      );
+    })}
+    <div class="balken" aria-hidden="true"></div>
+  </div>
+
+  <!-- FOTOGRAFIE -->
+  <div class="abschnitt"><span class="abschnitt__nr" aria-hidden="true">02</span><h2>Fotografie</h2></div>
+  <div class="foto">
+    {fotoAuswahl.map((f, n) => (
+      <a class={'abcde'[n]} href={withBase(`/fotografie/#${f!.anker}`)} data-zeige>
+        <Image src={f!.bild} alt={`Foto: ${f!.titel}`} widths={[500, 800, 1200]} sizes="(max-width: 860px) 50vw, 33vw" />
+      </a>
+    ))}
+  </div>
+  <a class="weiter mono" href={withBase('/fotografie/')}><span class="blue">&gt;&gt;&gt;</span><span>Alle {anzahlFotos} Bilder</span></a>
+
+  <!-- GRAFIK -->
+  <div class="abschnitt"><span class="abschnitt__nr" aria-hidden="true">03</span><h2>Grafik&shy;design</h2></div>
+  <div class="graf">
+    {grafikAuswahl.map((g, n) => (
+      <a class={'abcd'[n]} href={withBase(`/grafik/#${g!.anker}`)} data-zeige>
+        <Image src={g!.bild} alt={`Grafik: ${g!.titel}`} widths={[400, 700, 1000]} sizes="(max-width: 860px) 50vw, 25vw" />
+      </a>
+    ))}
+  </div>
+  <a class="weiter mono" href={withBase('/grafik/')}><span class="blue">&gt;&gt;&gt;</span><span>Alle {grafik.length} Arbeiten</span></a>
+
+  <!-- ÜBER MICH -->
+  <div class="abschnitt" id="ueber"><span class="abschnitt__nr" aria-hidden="true">04</span><h2>Über mich</h2></div>
+  <section class="ueber">
+    <p data-zeige>{SITE.ueberMich}</p>
+    <dl class="mono" data-zeige>
+      {SITE.steckbrief.map(([k, v]) => <><dt class="dim">{k}</dt><dd>{v}</dd></>)}
+    </dl>
+  </section>
+  <section class="kontakt" id="kontakt">
+    <div class="kontakt__kreis" aria-hidden="true"></div>
+    <a class="kontakt__mail" href={`mailto:${SITE.email}`}>{SITE.email.split('@')[0]}<span class="blue">@</span><br />{SITE.email.split('@')[1]}</a>
+    <div class="kontakt__links mono">
+      <a href={SITE.instagram} target="_blank" rel="noopener">Instagram @{SITE.instagramHandle}</a>
+    </div>
+  </section>
 </Base>

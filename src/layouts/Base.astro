@@ -1,28 +1,31 @@
 ---
 /*
- * ─────────────────────────────────────────────────────────────
- *  BASIS-LAYOUT — <head>, OG-Tags, globales CSS
- * ─────────────────────────────────────────────────────────────
- *  Jede Seite der Website steckt in diesem Layout.
- *  Titel/Beschreibung/OG-Bild kommen pro Seite als Props rein
- *  (z. B. aus dem Frontmatter der projekt.md).
+ * BASIS-LAYOUT: <head>, Kopfzeile, Fußzeile, Lightbox.
  */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/monsieur-la-doulaise/400.css';
+import '../styles/global.css';
 import { SITE } from '../site.config';
 import { withBase } from '../lib/url';
-import '../styles/global.css';
 
 interface Props {
-  /** Seitentitel — wird zu "titel — leon dettenberg" */
   titel?: string;
-  /** Beschreibung für Suchmaschinen & Link-Vorschauen */
   beschreibung?: string;
-  /** Absolute URL eines Vorschaubilds für og:image */
   ogBild?: string;
+  /** welcher Menüpunkt aktiv ist */
+  aktiv?: 'video' | 'fotografie' | 'grafik';
 }
-
-const { titel, beschreibung = SITE.beschreibung, ogBild } = Astro.props;
-const vollerTitel = titel ? `${titel} — ${SITE.name}` : `${SITE.name} — ${SITE.untertitel}`;
+const { titel, beschreibung = SITE.beschreibung, ogBild, aktiv } = Astro.props;
+const vollerTitel = titel ? `${titel} | ${SITE.name}` : `${SITE.name} | Foto, Video, Licht`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const og = ogBild && Astro.site ? new URL(ogBild, Astro.site).href : undefined;
+const nav = [
+  { id: 'video', label: 'Video', href: withBase('/#video') },
+  { id: 'fotografie', label: 'Fotografie', href: withBase('/fotografie/') },
+  { id: 'grafik', label: 'Grafik', href: withBase('/grafik/') },
+  { id: 'ueber', label: 'Über mich', href: withBase('/#ueber') },
+];
 ---
 
 <!doctype html>
@@ -30,25 +33,55 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#121014" />
-
+    <meta name="theme-color" content="#0e0e0d" />
     <title>{vollerTitel}</title>
     <meta name="description" content={beschreibung} />
     {canonical && <link rel="canonical" href={canonical} />}
-
-    <!-- open-graph: so sieht ein geteilter link in insta-dms / whatsapp / discord aus -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content={vollerTitel} />
     <meta property="og:description" content={beschreibung} />
     {canonical && <meta property="og:url" content={canonical} />}
-    {ogBild && <meta property="og:image" content={ogBild} />}
-    <meta name="twitter:card" content={ogBild ? 'summary_large_image' : 'summary'} />
-
+    {og && <meta property="og:image" content={og} />}
+    <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
-    <slot />
+    <header class="kopf mono">
+      <div><a href={withBase('/')}>{SITE.name}</a></div>
+      <nav aria-label="Hauptmenü">
+        {nav.map((n) => <a href={n.href} aria-current={aktiv === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <div><a href={`mailto:${SITE.email}`}>Kontakt</a></div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="fuss mono dim">
+      <span>© {new Date().getFullYear()} {SITE.name}</span>
+      <a href={withBase('/impressum/')}>Impressum</a>
+    </footer>
+
+    <dialog class="lb" aria-label="Bildansicht" tabindex="-1">
+      <div class="lb__oben mono">
+        <span class="lb__titel dim"></span>
+        <button class="lb__zu" type="button">Schließen</button>
+      </div>
+      <div class="lb__buehne">
+        <img alt="" />
+        <button class="lb__pfeil lb__pfeil--zurueck" type="button" aria-label="Vorheriges Bild">&lt;</button>
+        <button class="lb__pfeil lb__pfeil--vor" type="button" aria-label="Nächstes Bild">&gt;</button>
+      </div>
+      <div class="lb__unten mono dim">
+        <span class="lb__zeile"></span>
+        <span class="lb__zahl"></span>
+      </div>
+    </dialog>
+
+    <script>
+      import '../scripts/main';
+    </script>
   </body>
 </html>

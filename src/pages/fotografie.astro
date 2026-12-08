@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
+import { eintraege, bilder, slug, grossBild } from '../lib/inhalt';
+
+const gruppen = await Promise.all(
+  (await eintraege('fotografie')).map(async (g) => ({
+    g,
+    fotos: await Promise.all(bilder('fotografie', g.id).map(async (b) => ({ b, gross: await grossBild(b) }))),
+  }))
+);
+---
+
+<Base titel="Fotografie" beschreibung="Konzert, Fashion und Porträt. Fotos von Leon Dettenberg." aktiv="fotografie">
+  <div class="pfad mono dim"><a href={withBase('/')}>&lt; Start</a><span>/</span><span class="blue">Fotografie</span></div>
+  <section class="titel"><h1>Fotografie</h1></section>
+
+  {gruppen.map(({ g, fotos }) => (
+    <section class="gruppe" id={slug(g.id)}>
+      <div class="gruppe__kopf">
+        <h2>{g.data.title}</h2>
+        {g.data.zeile && <p class="mono dim">{g.data.zeile}</p>}
+      </div>
+      <div class="gruppe__bilder">
+        {fotos.map(({ b, gross }, i) => (
+          <a href={gross.src} data-lb="fotos" data-titel={g.data.bildtitel[String(i + 1)] ?? g.data.title} data-zeile={g.data.zeile} data-zeige>
+            <Image src={b} alt={`${g.data.bildtitel[String(i + 1)] ?? g.data.title}, Foto ${i + 1}`} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 50vw" />
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <nav class="naechste" aria-label="Weiter">
+    <a href={withBase('/#video')}><span class="mono dim">&lt; Zurück</span><h3>Video</h3></a>
+    <a href={withBase('/grafik/')}><span class="mono dim">Weiter &gt;</span><h3>Grafikdesign</h3></a>
+  </nav>
+</Base>

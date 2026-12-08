@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
+import { eintraege, bilder, slug, grossBild } from '../lib/inhalt';
+
+const arbeiten = await Promise.all(
+  (await eintraege('grafik')).map(async (g) => ({
+    g,
+    seiten: await Promise.all(bilder('grafik', g.id).map(async (b) => ({ b, gross: await grossBild(b) }))),
+  }))
+);
+// Einzelbilder zuerst ins versetzte Raster, Karussells danach über die volle Breite
+const einzeln = arbeiten.filter((a) => a.seiten.length === 1);
+const karussells = arbeiten.filter((a) => a.seiten.length > 1);
+---
+
+<Base titel="Grafikdesign" beschreibung="Plakate und Instagram-Kampagnen von Leon Dettenberg." aktiv="grafik">
+  <div class="pfad mono dim"><a href={withBase('/')}>&lt; Start</a><span>/</span><span class="blue">Grafikdesign</span></div>
+  <section class="titel"><h1>Grafik&shy;design</h1></section>
+
+  <div class="arbeiten">
+    {einzeln.map(({ g, seiten }) => (
+      <article class="arbeit" id={slug(g.id)} data-zeige>
+        <a href={seiten[0].gross.src} data-lb="grafik" data-titel={g.data.title} data-zeile={g.data.zeile}>
+          <Image src={seiten[0].b} alt={g.data.title} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 42vw" />
+        </a>
+        <div class="arbeit__cap"><h3>{g.data.title}</h3><span class="mono dim">{g.data.zeile}</span></div>
+      </article>
+    ))}
+
+    {karussells.map(({ g, seiten }) => (
+      <article class="arbeit arbeit--karussell karussell" id={slug(g.id)} data-zeige>
+        <div class="karussell__spur">
+          {seiten.map(({ b, gross }, i) => (
+            <a href={gross.src} data-lb={`k-${slug(g.id)}`} data-titel={g.data.title} data-zeile={g.data.zeile}>
+              <Image src={b} alt={`${g.data.title}, Slide ${i + 1}`} widths={[400, 700, 1000]} sizes="(max-width: 860px) 80vw, 30vw" />
+            </a>
+          ))}
+        </div>
+        <div class="arbeit__cap">
+          <div><h3>{g.data.title}</h3><p class="mono dim" style="margin-top:8px">{g.data.zeile}, {seiten.length} Slides</p></div>
+          <div class="karussell__steuer">
+            <button type="button" aria-label="Zurück">&lt;</button>
+            <button type="button" aria-label="Weiter">&gt;</button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <nav class="naechste" aria-label="Weiter">
+    <a href={withBase('/fotografie/')}><span class="mono dim">&lt; Zurück</span><h3>Fotografie</h3></a>
+    <a href={withBase('/#ueber')}><span class="mono dim">Weiter &gt;</span><h3>Über mich</h3></a>
+  </nav>
+</Base>

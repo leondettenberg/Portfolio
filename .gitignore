@@ -13,3 +13,6 @@ Thumbs.db
 
 # lokale werkzeug-konfiguration
 .claude/
+
+# interne planung (mockups, textentwuerfe), bleibt lokal
+konzept/

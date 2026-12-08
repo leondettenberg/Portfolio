@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Fassade from '../../components/Fassade.astro';
+import { withBase } from '../../lib/url';
+import { eintraege, bilder, videoCover, slug, zeilen, titelFlach, textTeile, grossBild } from '../../lib/inhalt';
+
+export async function getStaticPaths() {
+  const alle = await eintraege('video');
+  return alle.map((e, i) => ({
+    params: { slug: slug(e.id) },
+    props: { e, vor: alle[i - 1], nach: alle[i + 1], nr: i + 1 },
+  }));
+}
+
+const { e, vor, nach, nr } = Astro.props;
+const d = e.data;
+const titel = titelFlach(d.title);
+const [z1, ...zr] = zeilen(d.title);
+const [teil1, teil2] = textTeile(e.body);
+const fotos = await Promise.all(bilder('video', e.id).map(async (b) => ({ b, gross: await grossBild(b) })));
+const og = videoCover(e.id, d.videos[0].youtube);
+const meta = [
+  ['Bereich', d.bereich],
+  ['Rolle', d.rolle],
+  ['Jahr', d.jahr ? String(d.jahr) : ''],
+  ['Equipment', d.equipment ?? ''],
+].filter(([, v]) => v);
+---
+
+<Base titel={titel} beschreibung={d.kurz} ogBild={og?.src} aktiv="video">
+  <div class="pfad mono dim">
+    <a href={withBase('/#video')}>&lt; Video</a><span>/</span><span class="blue">{String(nr).padStart(2, '0')}</span>
+  </div>
+
+  <section class="titel">
+    <h1>{z1}{zr.length > 0 && <span class="z2">{zr.join(' ')}</span>}</h1>
+  </section>
+
+  <div class="meta mono">
+    {meta.map(([k, v]) => <div><span class="dim">{k}</span><b>{v}</b></div>)}
+  </div>
+
+  <section class="videos">
+    {d.videos.map((v, i) => (
+      <figure>
+        <Fassade youtube={v.youtube} titel={v.label ? `${titel}, ${v.label}` : titel} cover={videoCover(e.id, v.youtube)} eager={i === 0} />
+        {v.label && <figcaption class="mono">{v.label}</figcaption>}
+      </figure>
+    ))}
+  </section>
+
+  {teil1 && <section class="text text--start"><div class="text__inhalt" set:html={teil1} /></section>}
+
+  {d.lichtaufbau.length > 0 && (
+    <section class="licht">
+      <h2>Licht&shy;aufbau</h2>
+      <ol>
+        {d.lichtaufbau.map((l) => (
+          <li>
+            <span class="mono blue">{l.position}</span>
+            <span class="mono">{zeilen(l.geraet).map((z, i) => <>{i > 0 && <br />}{z}</>)}</span>
+            <p>{l.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {teil2 && <section class="text"><div class="text__inhalt" set:html={teil2} /></section>}
+
+  {fotos.length > 0 && (
+    <section class="projekt-bilder">
+      <h2>{d.bildertitel}</h2>
+      <div class="mauer">
+        {fotos.map(({ b, gross }, i) => (
+          <a href={gross.src} data-lb="projekt" data-titel={titel} data-zeile={d.bildertitel}>
+            <Image src={b} alt={`${d.bildertitel}, Bild ${i + 1}`} widths={[400, 700, 1000]} sizes="(max-width: 860px) 50vw, 33vw" />
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <nav class="naechste" aria-label="Weitere Projekte">
+    {vor ? (
+      <a href={withBase(`/video/${slug(vor.id)}/`)}><span class="mono dim">&lt; Vorheriges</span><h3>{titelFlach(vor.data.title)}</h3></a>
+    ) : (
+      <a href={withBase('/#video')}><span class="mono dim">&lt; Übersicht</span><h3>Alle Videos</h3></a>
+    )}
+    {nach ? (
+      <a href={withBase(`/video/${slug(nach.id)}/`)}><span class="mono dim">Nächstes &gt;</span><h3>{titelFlach(nach.data.title)}</h3></a>
+    ) : (
+      <a href={withBase('/fotografie/')}><span class="mono dim">Weiter &gt;</span><h3>Fotografie</h3></a>
+    )}
+  </nav>
+</Base>
