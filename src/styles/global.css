@@ -78,6 +78,7 @@ body::after {
 .film .seite { grid-column: 10 / 13; align-self: end; padding-bottom: 6px; }
 .film .seite p { font-size: 17px; line-height: 1.45; margin-top: 14px; max-width: 30ch; }
 .film .k2 { grid-column: 4 / 9; }
+.film .k2 .kachel__bild, .film .k3 .kachel__bild, .film .k4 .kachel__bild { aspect-ratio: 16 / 9; }
 .film .k3 { grid-column: 9 / 13; margin-top: clamp(80px, 12vw, 180px); }
 .film .k4 { grid-column: 2 / 7; margin-top: clamp(-60px, -4vw, 0px); }
 .film .balken { grid-column: 8 / 13; align-self: center; height: 8px; background: var(--blue); }
